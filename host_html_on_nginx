@@ -1,0 +1,37 @@
+pipeline {
+    agent {label 'worker'}
+    stages{
+        stage('install git on agent'){
+            steps{
+                sh 'sudo yum install git -y'
+            }
+        }
+        stage ('git clone'){
+            steps{
+                dir('/home/ec2-user/portfolio-jayeshzimbal'){
+             git branch:'main', url: 'https://github.com/jayeshzimbal/portfolio-jayeshzimbal.git'
+             
+                }
+            }
+        }
+        stage('instal nginx'){
+            steps{
+                sh 'sudo yum install nginx -y'
+                
+            }
+        }
+        stage('start nginx'){
+            steps{
+                sh 'sudo systemctl start nginx'
+                sh "sudo systemctl enable nginx"
+            }
+        }
+        stage('copy file'){
+            steps{
+                sh'sudo mkdir -p /usr/share/nginx/html'
+                sh 'sudo cp /home/ec2-user/portfolio-jayeshzimbal/index.html /usr/share/nginx/html/index.html'
+                sh'sudo systemctl restart nginx'
+            }
+        }        
+    }
+}
